@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎧 Class 9 Listening Game - Match Exactly 🎧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+            background: linear-gradient(135deg, #4a0080 0%, #6a0dad 50%, #8b00ff 100%);
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 32px;
+            padding: 1.8rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            color: #4a0080;
+            margin-bottom: 0.25rem;
+        }
+
+        .sub {
+            text-align: center;
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .level-progress {
+            background: #e9ecef;
+            border-radius: 40px;
+            padding: 0.4rem;
+            margin: 1rem 0;
+        }
+
+        .level-bar {
+            background: linear-gradient(90deg, #6a0dad, #9b30ff);
+            height: 28px;
+            border-radius: 30px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0;
+        }
+
+        .stat {
+            background: white;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #6a0dad;
+            margin-left: 6px;
+        }
+
+        .listening-area {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid #6a0dad;
+        }
+
+        .listen-btn {
+            background: #0066ff;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #0044aa;
+            transition: 0.05s linear;
+        }
+
+        .listen-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0044aa;
+        }
+
+        .question-box {
+            background: #f0f4ff;
+            border-radius: 20px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 1.2rem 0;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 16px;
+            padding: 16px 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #e8f0fe;
+            border-color: #6a0dad;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct-highlight {
+            background: #4caf50;
+            border-color: #2e7d32;
+            color: white;
+        }
+
+        .option-btn.wrong-highlight {
+            background: #f44336;
+            border-color: #c62828;
+            color: white;
+        }
+
+        .message-box {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .next-btn, .restart-btn {
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .next-btn {
+            background: #6a0dad;
+            color: white;
+        }
+
+        .restart-btn {
+            background: #ff6b35;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 650px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .game-card { padding: 1rem; }
+            .listen-btn { font-size: 1.1rem; }
+            .option-btn { font-size: 0.85rem; padding: 12px; }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-card">
+            <h1>🎧 LISTENING TEST · MATCH EXACTLY 🎧</h1>
+            <div class="sub">📖 Listen to the sentence → Choose the EXACT same sentence</div>
+            
+            <div class="level-progress">
+                <div class="level-bar" id="levelBar" style="width: 0%;">Level 1 / 30</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat">📊 LEVEL <span class="stat-value" id="levelNum">1</span></div>
+                <div class="stat">⭐ SCORE <span class="stat-value" id="totalScore">0</span></div>
+                <div class="stat">🔥 STREAK <span class="stat-value" id="streakCount">0</span></div>
+            </div>
+
+            <div class="listening-area">
+                <button class="listen-btn" id="playBtn">🔊 LISTEN TO THE SENTENCE</button>
+                <div style="color: #aaa; margin-top: 10px; font-size: 0.75rem;">🎧 Click → Listen carefully → Choose the exact same sentence</div>
+            </div>
+
+            <div class="question-box">
+                📝 <strong>Which option is EXACTLY what you heard?</strong>
+            </div>
+
+            <div id="optionsContainer" class="options-grid"></div>
+
+            <div class="message-box" id="messageBox">
+                ✨ Press LISTEN, hear the sentence, then pick the EXACT match from below ✨
+            </div>
+
+            <div class="button-group">
+                <button class="next-btn" id="nextBtn" disabled>➡ NEXT</button>
+                <button class="restart-btn" id="restartBtn">🔄 RESTART</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 30 LEVELS - Each level: sentence to listen + 4 options
+        // Only ONE option is EXACT match - others have small changes
+        // ============================================================
+
+        const LEVELS = [
+            // Level 1-10: Short simple sentences
+            { level: 1, correct: "The sun rises in the east every morning.", 
+              wrong1: "The sun sets in the east every morning.",
+              wrong2: "The sun rises in the west every morning.",
+              wrong3: "The moon rises in the east every morning." },
+              
+            { level: 2, correct: "Water is essential for all living things.",
+              wrong1: "Water is not essential for living things.",
+              wrong2: "Food is essential for all living things.",
+              wrong3: "Water is essential for some living things." },
+              
+            { level: 3, correct: "Trees give us oxygen to breathe.",
+              wrong1: "Trees take oxygen from us to breathe.",
+              wrong2: "Plants give us oxygen to breathe.",
+              wrong3: "Trees give us carbon dioxide to breathe." },
+              
+            { level: 4, correct: "Reading books improves our knowledge.",
+              wrong1: "Reading books decreases our knowledge.",
+              wrong2: "Watching TV improves our knowledge.",
+              wrong3: "Reading books improves our memory only." },
+              
+            { level: 5, correct: "Exercise keeps our body fit and healthy.",
+              wrong1: "Exercise makes our body weak and tired.",
+              wrong2: "Sleep keeps our body fit and healthy.",
+              wrong3: "Exercise keeps our mind fit only." },
+              
+            { level: 6, correct: "Honesty is the best policy in life.",
+              wrong1: "Lying is the best policy in life.",
+              wrong2: "Honesty is the worst policy in life.",
+              wrong3: "Cheating is the best policy in life." },
+              
+            { level: 7, correct: "Teamwork helps us achieve big goals.",
+              wrong1: "Working alone helps us achieve big goals.",
+              wrong2: "Teamwork stops us from achieving goals.",
+              wrong3: "Teamwork helps us achieve small goals only." },
+              
+            { level: 8, correct: "Time management is a very valuable skill.",
+              wrong1: "Time management is a useless skill.",
+              wrong2: "Money management is a very valuable skill.",
+              wrong3: "Time management is an easy skill to learn." },
+              
+            { level: 9, correct: "Respecting elders is our moral duty.",
+              wrong1: "Ignoring elders is our moral duty.",
+              wrong2: "Respecting youngers is our moral duty.",
+              wrong3: "Respecting elders is not important at all." },
+              
+            { level: 10, correct: "Education is the key to great success.",
+              wrong1: "Education is the problem to great success.",
+              wrong2: "Money is the key to great success.",
+              wrong3: "Education is the key to failure in life." },
+            
+            // Level 11-20: Medium length sentences
+            { level: 11, correct: "Mobile phones are useful but can be very distracting.",
+              wrong1: "Mobile phones are always useful and never distracting.",
+              wrong2: "Mobile phones are useless but never distracting.",
+              wrong3: "Tablets are useful but can be very distracting." },
+              
+            { level: 12, correct: "Recycling helps protect our environment from pollution.",
+              wrong1: "Recycling causes more pollution in our environment.",
+              wrong2: "Burning trash helps protect our environment from pollution.",
+              wrong3: "Recycling helps destroy our environment completely." },
+              
+            { level: 13, correct: "Global warming is caused by pollution from factories.",
+              wrong1: "Global warming is caused by natural disasters only.",
+              wrong2: "Global cooling is caused by pollution from factories.",
+              wrong3: "Global warming is stopped by pollution from factories." },
+              
+            { level: 14, correct: "Social media helps us connect with friends far away.",
+              wrong1: "Social media stops us from connecting with friends far away.",
+              wrong2: "Television helps us connect with friends far away.",
+              wrong3: "Social media helps us ignore friends who live nearby." },
+              
+            { level: 15, correct: "Hard work is more important than natural talent.",
+              wrong1: "Natural talent is more important than hard work.",
+              wrong2: "Hard work is less important than natural talent.",
+              wrong3: "Luck is more important than hard work or talent." },
+              
+            { level: 16, correct: "Kindness costs nothing but means everything to others.",
+              wrong1: "Kindness costs a lot and means nothing to others.",
+              wrong2: "Money costs nothing but means everything to others.",
+              wrong3: "Kindness costs everything but means nothing to others." },
+              
+            { level: 17, correct: "Exams are important but not the only measure of intelligence.",
+              wrong1: "Exams are the only measure of intelligence in the world.",
+              wrong2: "Exams are not important at all for any student.",
+              wrong3: "Sports are important but not the only measure of intelligence." },
+              
+            { level: 18, correct: "Bullying hurts the feelings of others and must be stopped.",
+              wrong1: "Bullying helps build strong character and should continue.",
+              wrong2: "Teasing is good for everyone and must be encouraged.",
+              wrong3: "Bullying only hurts the bully and no one else." },
+              
+            { level: 19, correct: "Saving money is a good habit that everyone should learn.",
+              wrong1: "Spending all money is a good habit that everyone should learn.",
+              wrong2: "Saving money is a bad habit that no one should learn.",
+              wrong3: "Borrowing money is a good habit that everyone should learn." },
+              
+            { level: 20, correct: "Forgiveness is a sign of strength and not weakness at all.",
+              wrong1: "Forgiveness is a sign of weakness and not strength at all.",
+              wrong2: "Revenge is a sign of strength and not weakness at all.",
+              wrong3: "Forgiveness is a sign of stupidity and foolishness." },
+            
+            // Level 21-30: Longer, more complex sentences
+            { level: 21, correct: "Setting goals gives direction to our lives and helps us succeed.",
+              wrong1: "Setting goals wastes time and leads to certain failure.",
+              wrong2: "Avoiding goals gives direction to our lives and helps us succeed.",
+              wrong3: "Setting goals confuses us and stops us from achieving anything." },
+              
+            { level: 22, correct: "Patience helps us through difficult times and builds strong character.",
+              wrong1: "Patience makes difficult times worse and destroys our character.",
+              wrong2: "Anger helps us through difficult times and builds strong character.",
+              wrong3: "Patience is useless during difficult times and should be avoided." },
+              
+            { level: 23, correct: "Confidence comes from preparation and practice every single day.",
+              wrong1: "Confidence comes from doing nothing and waiting for luck.",
+              wrong2: "Fear comes from preparation and practice every single day.",
+              wrong3: "Confidence disappears with preparation and hard work daily." },
+              
+            { level: 24, correct: "Critical thinking means analyzing information before you believe it.",
+              wrong1: "Critical thinking means believing everything you see on the internet.",
+              wrong2: "Ignoring facts means analyzing information before you believe it.",
+              wrong3: "Critical thinking means never questioning anything at all." },
+              
+            { level: 25, correct: "Empathy means understanding how others feel and showing compassion.",
+              wrong1: "Empathy means ignoring how others feel and being selfish.",
+              wrong2: "Apathy means understanding how others feel and showing compassion.",
+              wrong3: "Empathy means only caring about your own feelings and no one else." },
+              
+            { level: 26, correct: "The Internet has made the world smaller by connecting people everywhere.",
+              wrong1: "The Internet has made the world larger by separating people everywhere.",
+              wrong2: "Airplanes have made the world smaller by connecting people everywhere.",
+              wrong3: "The Internet has made the world colder by disconnecting people everywhere." },
+              
+            { level: 27, correct: "Every student should participate in extracurricular activities for better growth.",
+              wrong1: "Every student should avoid extracurricular activities for better growth.",
+              wrong2: "Only teachers should participate in extracurricular activities for better growth.",
+              wrong3: "Every student should sleep all day for better growth and development." },
+              
+            { level: 28, correct: "Failure is not the opposite of success but a part of the journey.",
+              wrong1: "Failure is the complete opposite of success and ends every journey.",
+              wrong2: "Success is not the opposite of failure but a part of the journey.",
+              wrong3: "Failure is the final destination and there is no way forward." },
+              
+            { level: 29, correct: "Helping others without expecting anything in return is true generosity.",
+              wrong1: "Helping others only when you get money in return is true generosity.",
+              wrong2: "Ignoring others who need help is the best form of generosity.",
+              wrong3: "Taking from others without giving back is true generosity and kindness." },
+              
+            { level: 30, correct: "The more you read and learn, the more you will grow as a person.",
+              wrong1: "The less you read and learn, the more you will grow as a person.",
+              wrong2: "The more you watch television, the more you will grow as a person.",
+              wrong3: "Reading and learning stop your personal growth completely forever." }
+        ];
+
+        // Game state
+        let currentIndex = 0;
+        let totalScore = 0;
+        let currentStreak = 0;
+        let answered = false;
+        let currentLevel = null;
+        let speech = window.speechSynthesis;
+
+        // DOM elements
+        const playBtn = document.getElementById('playBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const optionsDiv = document.getElementById('optionsContainer');
+        const messageBox = document.getElementById('messageBox');
+        const levelNumSpan = document.getElementById('levelNum');
+        const totalScoreSpan = document.getElementById('totalScore');
+        const streakSpan = document.getElementById('streakCount');
+        const levelBar = document.getElementById('levelBar');
+
+        const CORRECT_MSGS = [
+            "🎉 Perfect! You heard it exactly right! +1", 
+            "🌟 Excellent listening! Exact match!",
+            "💪 Amazing! Your ears are working perfectly!", 
+            "🏆 Correct! That's the exact sentence!",
+            "🎧 Great job! Nothing missed!", 
+            "📖 Perfect match! Well done!"
+        ];
+        
+        const WRONG_MSGS = [
+            "😊 Listen again! Find the exact same words.",
+            "🌱 Close! But look for the sentence that matches word-for-word.",
+            "💖 Almost there! Listen for small differences.",
+            "📚 Pay attention to each word - one small change matters!",
+            "🎧 Don't worry! Try to hear every word next time."
+        ];
+
+        function getRandomMsg(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function updateUI() {
+            const lvlNum = currentIndex + 1;
+            levelNumSpan.textContent = lvlNum;
+            totalScoreSpan.textContent = totalScore;
+            streakSpan.textContent = currentStreak;
+            const progress = ((currentIndex) / 30) * 100;
+            levelBar.style.width = `${progress}%`;
+            levelBar.textContent = `Level ${lvlNum} / 30`;
+        }
+
+        function loadQuestion() {
+            currentLevel = LEVELS[currentIndex];
+            answered = false;
+            
+            // Create options array with correct + 3 wrong answers
+            const options = [
+                currentLevel.correct,
+                currentLevel.wrong1,
+                currentLevel.wrong2,
+                currentLevel.wrong3
+            ];
+            
+            // Shuffle options
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            
+            renderOptions(options, currentLevel.correct);
+            messageBox.innerHTML = `📢 LEVEL ${currentIndex+1}: Press PLAY. Then choose the EXACT sentence you heard.`;
+            messageBox.style.background = "#eef2ff";
+            nextBtn.disabled = true;
+            playBtn.disabled = false;
+            updateUI();
+        }
+
+        function renderOptions(options, correctAnswer) {
+            optionsDiv.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.addEventListener('click', () => {
+                    if (answered) {
+                        messageBox.innerHTML = "⏳ Already answered! Press NEXT to continue.";
+                        return;
+                    }
+                    const isCorrect = (opt === correctAnswer);
+                    if (isCorrect) {
+                        totalScore++;
+                        currentStreak++;
+                        totalScoreSpan.textContent = totalScore;
+                        streakSpan.textContent = currentStreak;
+                        messageBox.innerHTML = `✅✅✅ ${getRandomMsg(CORRECT_MSGS)} ✅✅✅`;
+                        messageBox.style.background = "#d4f5e5";
+                    } else {
+                        currentStreak = 0;
+                        streakSpan.textContent = currentStreak;
+                        messageBox.innerHTML = `❌ ${getRandomMsg(WRONG_MSGS)} ❌<br><span style="font-size:0.85rem;">💡 The exact sentence was: "${correctAnswer}" 💡</span>`;
+                        messageBox.style.background = "#ffe0db";
+                    }
+                    answered = true;
+                    highlightAnswers(correctAnswer, opt);
+                    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                    nextBtn.disabled = false;
+                    playBtn.disabled = true;
+                });
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function highlightAnswers(correct, selected) {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(btn => {
+                if (btn.textContent === correct) btn.classList.add('correct-highlight');
+                if (btn.textContent === selected && selected !== correct) btn.classList.add('wrong-highlight');
+                btn.disabled = true;
+            });
+        }
+
+        function speakCurrent() {
+            if (!currentLevel) return;
+            if (speech) speech.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentLevel.correct);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8;
+            utterance.pitch = 1.0;
+            speech.speak(utterance);
+            messageBox.innerHTML = `🔊 Now playing... Listen to the sentence carefully! 🔊<br><span style="font-size:0.8rem;">🎯 After listening, choose the option that is EXACTLY the same.</span>`;
+        }
+
+        function nextLevel() {
+            if (!answered) {
+                messageBox.innerHTML = "👂 Please answer before moving to next level!";
+                return;
+            }
+            if (currentIndex + 1 < 30) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                const percentage = Math.round((totalScore / 30) * 100);
+                messageBox.innerHTML = `🏆🏆🏆 CONGRATULATIONS! 🏆🏆🏆<br>You completed all 30 levels!<br>⭐ Final Score: ${totalScore}/30 (${percentage}%) ⭐<br>⭐⭐ LISTENING MASTER! ⭐⭐`;
+                messageBox.style.background = "gold";
+                nextBtn.disabled = true;
+                playBtn.disabled = true;
+            }
+        }
+
+        function restartGame() {
+            if (speech) speech.cancel();
+            currentIndex = 0;
+            totalScore = 0;
+            currentStreak = 0;
+            answered = false;
+            loadQuestion();
+            messageBox.innerHTML = "✨ Game restarted! New listening challenge begins! ✨";
+            messageBox.style.background = "#eef2ff";
+            nextBtn.disabled = true;
+            playBtn.disabled = false;
+        }
+
+        playBtn.addEventListener('click', speakCurrent);
+        nextBtn.addEventListener('click', nextLevel);
+        restartBtn.addEventListener('click', restartGame);
+
+        loadQuestion();
+    </script>
+</body>
+</html>
